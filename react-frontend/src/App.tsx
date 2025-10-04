@@ -9,19 +9,38 @@ import WorkCenters from './components/WorkCenters';
 import StockLedger from './components/StockLedger';
 import BillsOfMaterial from './components/BillsOfMaterial';
 import ProductMaster from './components/ProductMaster';
+import QRScanner from './components/QRScanner';
 import MyProfile from './components/MyProfile';
 import ProfileReports from './components/ProfileReports';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentPage, setCurrentPage] = useState('dashboard');
+  const [currentPage, setCurrentPage] = useState(() => {
+    return localStorage.getItem('currentPage') || 'dashboard';
+  });
+  const [liveShopFloorRefresh, setLiveShopFloorRefresh] = useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (token) {
+    // Only set authenticated if token exists and is valid
+    if (token && token !== 'null' && token !== 'undefined') {
       setIsAuthenticated(true);
+    } else {
+      // Clear invalid tokens
+      localStorage.removeItem('token');
+      setIsAuthenticated(false);
     }
   }, []);
+
+  const handlePageChange = (page: string, fromQRScanner?: boolean) => {
+    setCurrentPage(page);
+    localStorage.setItem('currentPage', page);
+    
+    // Trigger refresh if navigating to live-shop-floor from QR scanner
+    if (page === 'live-shop-floor' && fromQRScanner) {
+      setLiveShopFloorRefresh(prev => prev + 1);
+    }
+  };
 
   const handleLogin = (token: string) => {
     setIsAuthenticated(true);
@@ -41,7 +60,7 @@ function App() {
       case 'work-orders':
         return <WorkOrders />;
       case 'live-shop-floor':
-        return <LiveShopFloor />;
+        return <LiveShopFloor refreshTrigger={liveShopFloorRefresh} />;
       case 'work-centers':
         return <WorkCenters />;
       case 'stock-ledger':
@@ -50,6 +69,8 @@ function App() {
         return <BillsOfMaterial />;
       case 'product-master':
         return <ProductMaster />;
+      case 'qr-scanner':
+        return <QRScanner onNavigate={(page) => handlePageChange(page, true)} />;
       case 'my-profile':
         return <MyProfile />;
       case 'profile-reports':
@@ -64,7 +85,7 @@ function App() {
   }
 
   return (
-    <Layout currentPage={currentPage} onNavigate={setCurrentPage} onLogout={handleLogout}>
+    <Layout currentPage={currentPage} onNavigate={handlePageChange} onLogout={handleLogout}>
       {renderPage()}
     </Layout>
   );

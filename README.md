@@ -1,20 +1,26 @@
-# Manufacturing ERP System
+# Manufacturing ERP System - ODOO x NMIT Hackathon 2025
 
 Complete manufacturing management system with React.js frontend and Node.js backend integrated with MongoDB and real-time updates.
 
 ## 🚀 Quick Start
 
-1. **Install MongoDB** (if not installed):
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/Sudipborad/odoo_NMIT_FINAL.git
+   cd odoo_NMIT_FINAL
+   ```
+
+2. **Install MongoDB** (if not installed):
    - Download from https://www.mongodb.com/try/download/community
    - Create data directory: `mkdir C:\data\db`
 
-2. **Run the system**:
+3. **Run the system**:
    ```bash
    # Double-click start-system.bat or run:
    start-system.bat
    ```
 
-3. **Login**:
+4. **Login**:
    - Email: `manager@manufacturing.com`
    - Password: `password123`
 
@@ -42,20 +48,41 @@ Complete manufacturing management system with React.js frontend and Node.js back
 - Manufacturing orders overview with live updates
 - Search and filter functionality
 
+### Manufacturing Orders
+- **Auto Order Number Generation**: Sequential numbering (MO-YYYY-MM-XXX)
+- **Auto BOM Selection**: Automatically selects BOM when product is chosen
+- **Date Validation**: Prevents past date selection
+- Order status tracking and progress monitoring
+
 ### Work Centers
 - Machine and location management
 - Capacity and utilization tracking
 - Real-time status updates
 
+### Live Shop Floor
+- Real-time work center monitoring
+- **QR Code Generation**: Download QR codes for work centers
+- Status control (Start/Stop/Maintenance/Complete)
+
+### QR Scanner
+- **Upload & Scan QR Codes**: Upload QR images to scan work centers
+- **Status Management**: Update work center status via QR scanning
+- **Auto Redirect**: Automatically redirects to Live Shop Floor after updates
+
 ### Stock Ledger
 - Inventory tracking with MongoDB integration
 - Product categories and search
-- Stock levels and valuations
+- Stock levels and valuations (₹ currency)
 
 ### Bills of Material
 - Component and operation definitions
-- Cost calculations
+- Cost calculations (₹ currency)
 - BOM management interface
+
+### Product Master
+- Product catalog management
+- Cost tracking in ₹ (Indian Rupees)
+- Stock level monitoring
 
 ## 🔧 Technology Stack
 
@@ -70,6 +97,7 @@ Complete manufacturing management system with React.js frontend and Node.js back
 - MongoDB + Mongoose
 - Socket.io
 - JWT Authentication
+- Nodemailer (Email OTP)
 
 ## 🔄 Real-time Features
 
@@ -77,6 +105,7 @@ Complete manufacturing management system with React.js frontend and Node.js back
 - Manufacturing order status changes
 - Work center modifications
 - Inventory movements
+- QR code scanning integration
 
 ## 🗄️ Database Models
 
@@ -84,12 +113,15 @@ Complete manufacturing management system with React.js frontend and Node.js back
 - **Manufacturing Orders**: Production tracking
 - **Work Centers**: Machine management
 - **Products**: Inventory items
+- **Bills of Material**: Product recipes
+- **Stock Ledger**: Inventory movements
 
 ## 🔐 Authentication
 
 JWT-based authentication with role-based access:
 - Manager: Full access
 - Operator: Limited access
+- Email OTP verification for signup
 
 ## 📊 Sample Data
 
@@ -121,10 +153,13 @@ If you prefer manual setup:
 ## 🌐 API Endpoints
 
 - `POST /api/auth/login` - User authentication
+- `POST /api/auth/signup` - User registration with OTP
 - `GET /api/dashboard/kpis` - Dashboard metrics
 - `GET /api/manufacturing-orders` - Production orders
 - `GET /api/work-centers` - Work centers
 - `GET /api/products` - Inventory items
+- `GET /api/bills-of-material` - BOMs
+- `POST /api/qr-codes/work-center/:id` - Generate QR codes
 
 ## 🔧 Configuration
 
@@ -132,3 +167,22 @@ Environment variables in `backend/.env`:
 - `MONGODB_URI`: Database connection
 - `JWT_SECRET`: Authentication secret
 - `PORT`: Server port (default: 5000)
+- `EMAIL_USER`: Gmail for OTP
+- `EMAIL_PASS`: Gmail app password
+
+## 🎯 Key Enhancements
+
+- **Currency**: All monetary values in ₹ (Indian Rupees)
+- **Auto Order Numbers**: Sequential generation (MO-2024-01-001)
+- **Smart BOM Selection**: Auto-selects BOM based on product
+- **QR Integration**: Complete QR workflow for shop floor management
+- **Date Validation**: Prevents scheduling in the past
+- **Real-time Updates**: Live data synchronization across all modules
+
+## 👥 Team
+
+Developed for ODOO x NMIT Hackathon 2025
+
+## 📄 License
+
+This project is licensed under the MIT License.

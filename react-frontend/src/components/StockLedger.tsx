@@ -31,7 +31,7 @@ const StockLedger: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [showStockModal, setShowStockModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
-  const [stockMovement, setStockMovement] = useState({ type: 'in', quantity: 0, reason: '' });
+  const [stockMovement, setStockMovement] = useState({ type: 'in', quantity: 0, reason: '', productName: '' });
   const [kpis, setKpis] = useState<any>({ totalProducts: 0, stockValue: 0, lowStockItems: 0, todayMovements: 0 });
 
   useEffect(() => {
@@ -134,6 +134,10 @@ const StockLedger: React.FC = () => {
       await stockLedgerAPI.createEntry({ productId, type, quantity, reason });
       loadProducts();
       loadKPIs();
+      // Force reload products to show updated stock quantities
+      setTimeout(() => {
+        loadProducts();
+      }, 500);
       alert('Stock movement recorded successfully!');
     } catch (error) {
       console.error('Error creating stock movement:', error);
@@ -190,7 +194,7 @@ const StockLedger: React.FC = () => {
         />
         <KPICard
           title="Stock Value"
-          value={`$${kpis.stockValue.toFixed(2)}`}
+          value={`₹${kpis.stockValue.toFixed(2)}`}
           icon={CurrencyDollarIcon}
           color="bg-green-500"
         />
@@ -304,11 +308,11 @@ const StockLedger: React.FC = () => {
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">${product.costPrice?.toFixed(2) || '0.00'}</span>
+                    <span className="text-sm text-gray-900">₹{product.costPrice?.toFixed(2) || '0.00'}</span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className="text-sm font-medium text-gray-900">
-                      ${((product.stockQuantity || 0) * (product.costPrice || 0)).toFixed(2)}
+                      ₹{((product.stockQuantity || 0) * (product.costPrice || 0)).toFixed(2)}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -365,8 +369,8 @@ const StockLedger: React.FC = () => {
               <div><strong>Unit:</strong> {selectedProduct.unit}</div>
               <div><strong>Stock:</strong> {selectedProduct.stockQuantity}</div>
               <div><strong>Min Stock:</strong> {selectedProduct.minStockLevel}</div>
-              <div><strong>Cost Price:</strong> ${selectedProduct.costPrice}</div>
-              <div><strong>Total Value:</strong> ${(selectedProduct.stockQuantity * selectedProduct.costPrice).toFixed(2)}</div>
+              <div><strong>Cost Price:</strong> ₹{selectedProduct.costPrice}</div>
+              <div><strong>Total Value:</strong> ₹{(selectedProduct.stockQuantity * selectedProduct.costPrice).toFixed(2)}</div>
             </div>
           </div>
         </div>
@@ -380,7 +384,7 @@ const StockLedger: React.FC = () => {
               <h3 className="text-lg font-semibold text-gray-900">Stock Movement - {selectedProduct.name}</h3>
               <button onClick={() => {
                 setShowStockModal(false);
-                setStockMovement({ type: 'in', quantity: 0, reason: '' });
+                setStockMovement({ type: 'in', quantity: 0, reason: '', productName: '' });
               }}>
                 <XMarkIcon className="w-6 h-6 text-gray-400" />
               </button>
@@ -411,16 +415,29 @@ const StockLedger: React.FC = () => {
               );
               
               setShowStockModal(false);
-              setStockMovement({ type: 'in', quantity: 0, reason: '' });
+              setSelectedProduct(null);
+              setStockMovement({ type: 'in', quantity: 0, reason: '', productName: '' });
             }}>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Product</label>
-                  <input type="text" value={`${selectedProduct.name} (${selectedProduct.code})`} disabled className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50" />
+                  <input 
+                    type="text" 
+                    value={stockMovement.productName || selectedProduct.name} 
+                    onChange={(e) => setStockMovement({...stockMovement, productName: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" 
+                    placeholder="Enter product name"
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Current Stock</label>
-                  <input type="text" value={`${selectedProduct.stockQuantity} ${selectedProduct.unit}`} disabled className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50" />
+                  <input 
+                    type="number" 
+                    value={selectedProduct.stockQuantity} 
+                    onChange={(e) => setSelectedProduct({...selectedProduct, stockQuantity: parseInt(e.target.value) || 0})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" 
+                    placeholder="Enter current stock"
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Movement Type</label>
